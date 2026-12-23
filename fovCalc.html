@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="En-boy oranına göre yatay, dikey ve diyagonal FOV (görüş alanı) hesaplayıcı.">
+    <title>FOV Hesaplayıcı — burcindagistan.com</title>
+    <link rel="icon" href="favicon.ico">
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a href="index.html" class="brand">
+          <span class="brand-mark">BD</span>
+          <span>burcindagistan.com</span>
+        </a>
+        <div class="topbar-actions">
+          <a href="index.html" class="icon-btn" aria-label="Ana sayfa">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            <span>Araçlar</span>
+          </a>
+          <button type="button" id="themeToggle" class="icon-btn" aria-label="Tema değiştir"></button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container container-narrow">
+      <div class="page-header">
+        <a href="index.html" class="back-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6-6-6 6 6 6"/></svg>
+          Tüm araçlara dön
+        </a>
+        <h1>FOV Hesaplayıcı</h1>
+        <p>Seçtiğiniz en-boy oranına göre yatay (hFOV), dikey (vFOV) ve diyagonal (dFOV) görüş açılarını çift yönlü hesaplayın.</p>
+      </div>
+
+      <section class="card">
+        <div class="field">
+          <label for="aspectRatio">En-Boy Oranı (Aspect Ratio)</label>
+          <select id="aspectRatio">
+            <option value="16,9" selected>16:9 (Geniş Ekran / Standart)</option>
+            <option value="16,10">16:10</option>
+            <option value="21,9">21:9 (Ultrawide)</option>
+            <option value="32,9">32:9 (Super Ultrawide)</option>
+            <option value="4,3">4:3 (Klasik)</option>
+            <option value="3,2">3:2</option>
+            <option value="5,4">5:4</option>
+            <option value="1,1">1:1 (Kare)</option>
+          </select>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="horizontalFOV">Yatay FOV (hFOV °)</label>
+            <input type="number" id="horizontalFOV" class="mono" inputmode="decimal" min="1" max="179" step="0.1" value="90">
+          </div>
+          <div class="field">
+            <label for="verticalFOV">Dikey FOV (vFOV °)</label>
+            <input type="number" id="verticalFOV" class="mono" inputmode="decimal" min="1" max="179" step="0.1">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="fovSlider">Yatay FOV Kaydırıcı (<span id="sliderLabel" class="mono">90°</span>)</label>
+          <input type="range" id="fovSlider" min="30" max="140" value="90" step="1">
+        </div>
+
+        <div class="stats-grid" aria-live="polite">
+          <div class="stat-box">
+            <div class="stat-label">Yatay (hFOV)</div>
+            <div class="stat-value" id="statH">90.0°</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Dikey (vFOV)</div>
+            <div class="stat-value" id="statV">58.7°</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Diyagonal (dFOV)</div>
+            <div class="stat-value" id="statD">97.8°</div>
+          </div>
+        </div>
+
+        <div class="preview-box">
+          <div class="aspect-frame" id="aspectFrame" style="aspect-ratio: 16 / 9;">16:9</div>
+          <span class="hint">Orantılı çerçeve önizlemesi</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">Örnek Ekran Çözünürlükleri</h2>
+        <ul class="chip-list" id="sampleResolutions"></ul>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">Kullanılan Formül</h2>
+        <p class="hint" style="margin-top: 0; font-size: 0.875rem;">
+          Perspektif projeksiyon için doğru dönüşüm doğrusal bölme değil trigonometriktir:
+        </p>
+        <p class="mono mt-1" style="font-size: 0.85rem; color: var(--text);">
+          vFOV = 2 · atan( tan(hFOV / 2) / (genişlik / yükseklik) )
+        </p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p><a href="index.html">burcindagistan.com</a> · Web Araçları</p>
+    </footer>
+
+    <script>
+      const aspectRatioSelect = document.getElementById('aspectRatio');
+      const hInput = document.getElementById('horizontalFOV');
+      const vInput = document.getElementById('verticalFOV');
+      const fovSlider = document.getElementById('fovSlider');
+      const sliderLabel = document.getElementById('sliderLabel');
+      const statH = document.getElementById('statH');
+      const statV = document.getElementById('statV');
+      const statD = document.getElementById('statD');
+      const aspectFrame = document.getElementById('aspectFrame');
+      const sampleResolutions = document.getElementById('sampleResolutions');
+
+      const resolutionsMap = {
+        '16,9': ['1280×720 (HD)', '1920×1080 (FHD)', '2560×1440 (QHD)', '3840×2160 (4K)'],
+        '16,10': ['1280×800', '1680×1050', '1920×1200 (WUXGA)', '2560×1600 (WQXGA)'],
+        '21,9': ['2560×1080 (WFHD)', '3440×1440 (UWQHD)', '3840×1600', '5120×2160 (5K2K)'],
+        '32,9': ['3840×1080 (DFHD)', '5120×1440 (DQHD)', '7680×2160 (DUHD)'],
+        '4,3': ['800×600 (SVGA)', '1024×768 (XGA)', '1280×960', '1600×1200 (UXGA)'],
+        '3,2': ['1440×960', '2160×1440', '3000×2000', '6000×4000'],
+        '5,4': ['1280×1024 (SXGA)', '2560×2048 (QSXGA)'],
+        '1,1': ['720×720', '1080×1080', '1440×1440', '2160×2160']
+      };
+
+      const degToRad = (deg) => (deg * Math.PI) / 180;
+      const radToDeg = (rad) => (rad * 180) / Math.PI;
+      const clampFov = (val) => Math.min(179, Math.max(1, val));
+
+      function getAspect() {
+        const [w, h] = aspectRatioSelect.value.split(',').map(Number);
+        return { w, h, ratio: w / h };
+      }
+
+      function computeDiagonalFOV(hDeg, vDeg) {
+        const tanHalfH = Math.tan(degToRad(hDeg) / 2);
+        const tanHalfV = Math.tan(degToRad(vDeg) / 2);
+        return radToDeg(2 * Math.atan(Math.hypot(tanHalfH, tanHalfV)));
+      }
+
+      function updateResolutionsAndFrame(w, h) {
+        aspectFrame.style.aspectRatio = `${w} / ${h}`;
+        aspectFrame.textContent = `${w}:${h}`;
+        aspectFrame.style.width = w / h < 1.2 ? '160px' : w / h > 2.5 ? '300px' : '240px';
+
+        const list = resolutionsMap[aspectRatioSelect.value] || [];
+        sampleResolutions.innerHTML = '';
+        list.forEach((res) => {
+          const li = document.createElement('li');
+          li.className = 'chip mono';
+          li.textContent = res;
+          sampleResolutions.appendChild(li);
+        });
+      }
+
+      function updateStats(hDeg, vDeg, dDeg) {
+        statH.textContent = `${hDeg.toFixed(1)}°`;
+        statV.textContent = `${vDeg.toFixed(1)}°`;
+        statD.textContent = `${dDeg.toFixed(1)}°`;
+        sliderLabel.textContent = `${Math.round(hDeg)}°`;
+        const clampedSlider = Math.min(140, Math.max(30, Math.round(hDeg)));
+        fovSlider.value = String(clampedSlider);
+      }
+
+      function calcFromHorizontal() {
+        const { w, h, ratio } = getAspect();
+        updateResolutionsAndFrame(w, h);
+        const hDeg = parseFloat(hInput.value);
+        if (!Number.isFinite(hDeg) || hDeg <= 0 || hDeg >= 180) return;
+        const safeH = clampFov(hDeg);
+        const vDeg = radToDeg(2 * Math.atan(Math.tan(degToRad(safeH) / 2) / ratio));
+        const dDeg = computeDiagonalFOV(safeH, vDeg);
+        vInput.value = vDeg.toFixed(2);
+        updateStats(safeH, vDeg, dDeg);
+      }
+
+      function calcFromVertical() {
+        const { w, h, ratio } = getAspect();
+        updateResolutionsAndFrame(w, h);
+        const vDeg = parseFloat(vInput.value);
+        if (!Number.isFinite(vDeg) || vDeg <= 0 || vDeg >= 180) return;
+        const safeV = clampFov(vDeg);
+        const hDeg = radToDeg(2 * Math.atan(Math.tan(degToRad(safeV) / 2) * ratio));
+        const dDeg = computeDiagonalFOV(hDeg, safeV);
+        hInput.value = hDeg.toFixed(2);
+        updateStats(hDeg, safeV, dDeg);
+      }
+
+      fovSlider.addEventListener('input', () => {
+        hInput.value = fovSlider.value;
+        calcFromHorizontal();
+      });
+      hInput.addEventListener('input', calcFromHorizontal);
+      vInput.addEventListener('input', calcFromVertical);
+      aspectRatioSelect.addEventListener('change', calcFromHorizontal);
+
+      // İlk hesaplama
+      calcFromHorizontal();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="DD, DMS ve DDM koordinat formatları arasında hızlı dönüşüm.">
+    <title>Koordinat Dönüştürücü — burcindagistan.com</title>
+    <link rel="icon" href="favicon.ico">
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a href="index.html" class="brand">
+          <span class="brand-mark">BD</span>
+          <span>burcindagistan.com</span>
+        </a>
+        <div class="topbar-actions">
+          <a href="index.html" class="icon-btn" aria-label="Ana sayfa">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            <span>Araçlar</span>
+          </a>
+          <button type="button" id="themeToggle" class="icon-btn" aria-label="Tema değiştir"></button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container container-narrow">
+      <div class="page-header">
+        <a href="index.html" class="back-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6-6-6 6 6 6"/></svg>
+          Tüm araçlara dön
+        </a>
+        <h1>Koordinat Dönüştürücü</h1>
+        <p>Ondalık Derece (DD), Derece Dakika Saniye (DMS) ve Derece Ondalık Dakika (DDM) formatları arasında dönüştürün.</p>
+      </div>
+
+      <section class="card">
+        <div class="tabs" role="tablist" aria-label="Giriş formatı">
+          <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-mode="dd">DD</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-mode="dms">DMS</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-mode="ddm">DDM</button>
+        </div>
+
+        <form id="coordForm" novalidate>
+          <!-- DD Inputs -->
+          <div id="panel-dd">
+            <div class="field-row">
+              <div class="field">
+                <label for="dd-lat">Enlem (Latitude)</label>
+                <input type="text" id="dd-lat" class="mono" inputmode="decimal" value="39.925055" placeholder="39.925055">
+              </div>
+              <div class="field">
+                <label for="dd-lon">Boylam (Longitude)</label>
+                <input type="text" id="dd-lon" class="mono" inputmode="decimal" value="32.837078" placeholder="32.837078">
+              </div>
+            </div>
+            <p class="hint">Enlem -90 ile 90, boylam -180 ile 180 arasında olmalıdır. Virgül veya nokta kullanabilirsiniz.</p>
+          </div>
+
+          <!-- DMS Inputs -->
+          <div id="panel-dms" class="hidden">
+            <div class="field">
+              <label for="dms-lat">Enlem (DMS)</label>
+              <input type="text" id="dms-lat" class="mono" value="39° 55' 30.1980&quot; N" placeholder="39° 55' 30.1980&quot; N">
+            </div>
+            <div class="field">
+              <label for="dms-lon">Boylam (DMS)</label>
+              <input type="text" id="dms-lon" class="mono" value="32° 50' 13.4808&quot; E" placeholder="32° 50' 13.4808&quot; E">
+            </div>
+            <p class="hint">Örnek: <span class="mono">39° 55' 30.1980" N</span> veya <span class="mono">39 55 30.198 N</span></p>
+          </div>
+
+          <!-- DDM Inputs -->
+          <div id="panel-ddm" class="hidden">
+            <div class="field">
+              <label for="ddm-lat">Enlem (DDM)</label>
+              <input type="text" id="ddm-lat" class="mono" value="39° 55.5033' N" placeholder="39° 55.5033' N">
+            </div>
+            <div class="field">
+              <label for="ddm-lon">Boylam (DDM)</label>
+              <input type="text" id="ddm-lon" class="mono" value="32° 50.2247' E" placeholder="32° 50.2247' E">
+            </div>
+            <p class="hint">Örnek: <span class="mono">39° 55.5033' N</span> veya <span class="mono">39 55.5033 N</span></p>
+          </div>
+
+          <div class="alert alert-error hidden" id="errorBox" role="alert"></div>
+
+          <div class="btn-row">
+            <button type="submit" class="btn btn-primary">Dönüştür</button>
+            <button type="button" id="clearBtn" class="btn btn-secondary">Temizle</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card hidden" id="resultsCard" aria-live="polite">
+        <h2 class="card-title">Dönüşüm Sonuçları</h2>
+        <div class="result-list">
+          <div class="result-item">
+            <div class="result-meta">
+              <div class="result-label">Ondalık Derece (DD)</div>
+              <div class="result-value" id="out-dd"></div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" data-copy-target="out-dd">Kopyala</button>
+          </div>
+          <div class="result-item">
+            <div class="result-meta">
+              <div class="result-label">Derece Dakika Saniye (DMS)</div>
+              <div class="result-value" id="out-dms"></div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" data-copy-target="out-dms">Kopyala</button>
+          </div>
+          <div class="result-item">
+            <div class="result-meta">
+              <div class="result-label">Derece Ondalık Dakika (DDM)</div>
+              <div class="result-value" id="out-ddm"></div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" data-copy-target="out-ddm">Kopyala</button>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <a id="gmapsLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Google Maps'te aç</a>
+          <a id="osmLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">OpenStreetMap'te aç</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p><a href="index.html">burcindagistan.com</a> · Web Araçları</p>
+    </footer>
+
+    <script>
+      const tabs = Array.from(document.querySelectorAll('.tab-btn'));
+      const panels = {
+        dd: document.getElementById('panel-dd'),
+        dms: document.getElementById('panel-dms'),
+        ddm: document.getElementById('panel-ddm')
+      };
+      const errorBox = document.getElementById('errorBox');
+      const resultsCard = document.getElementById('resultsCard');
+      let currentMode = 'dd';
+
+      function normalizeNumber(str) {
+        return str.trim().replace(',', '.');
+      }
+
+      function parseDD(raw) {
+        const cleaned = normalizeNumber(raw);
+        if (!cleaned || !/^[-+]?\d*\.?\d+$/.test(cleaned)) return NaN;
+        return parseFloat(cleaned);
+      }
+
+      function getSign(raw, isLat) {
+        const upper = raw.toUpperCase();
+        if (isLat) {
+          if (upper.includes('S')) return -1;
+          if (upper.includes('N')) return 1;
+        } else {
+          if (upper.includes('W')) return -1;
+          if (upper.includes('E')) return 1;
+        }
+        return raw.trim().startsWith('-') ? -1 : 1;
+      }
+
+      function parseDMS(raw, isLat) {
+        const normalized = raw.replace(/,/g, '.');
+        const nums = normalized.match(/\d+(?:\.\d+)?/g);
+        if (!nums || nums.length < 3) return NaN;
+        const deg = parseFloat(nums[0]);
+        const min = parseFloat(nums[1]);
+        const sec = parseFloat(nums[2]);
+        if (min >= 60 || sec >= 60) return NaN;
+        return getSign(raw, isLat) * (deg + min / 60 + sec / 3600);
+      }
+
+      function parseDDM(raw, isLat) {
+        const normalized = raw.replace(/,/g, '.');
+        const nums = normalized.match(/\d+(?:\.\d+)?/g);
+        if (!nums || nums.length < 2) return NaN;
+        const deg = parseFloat(nums[0]);
+        const min = parseFloat(nums[1]);
+        if (min >= 60) return NaN;
+        return getSign(raw, isLat) * (deg + min / 60);
+      }
+
+      function formatDMS(value, posDir, negDir) {
+        const dir = value >= 0 ? posDir : negDir;
+        const abs = Math.abs(value);
+        let deg = Math.floor(abs);
+        let minFloat = (abs - deg) * 60;
+        let min = Math.floor(minFloat);
+        let sec = (minFloat - min) * 60;
+        if (sec >= 59.99995) {
+          sec = 0;
+          min += 1;
+        }
+        if (min >= 60) {
+          min = 0;
+          deg += 1;
+        }
+        return `${deg}° ${min}' ${sec.toFixed(4)}" ${dir}`;
+      }
+
+      function formatDDM(value, posDir, negDir) {
+        const dir = value >= 0 ? posDir : negDir;
+        const abs = Math.abs(value);
+        let deg = Math.floor(abs);
+        let min = (abs - deg) * 60;
+        if (min >= 59.99995) {
+          min = 0;
+          deg += 1;
+        }
+        return `${deg}° ${min.toFixed(4)}' ${dir}`;
+      }
+
+      function showError(msg) {
+        errorBox.textContent = msg;
+        errorBox.classList.remove('hidden');
+        resultsCard.classList.add('hidden');
+      }
+
+      function convert() {
+        errorBox.classList.add('hidden');
+        let lat, lon;
+
+        if (currentMode === 'dd') {
+          lat = parseDD(document.getElementById('dd-lat').value);
+          lon = parseDD(document.getElementById('dd-lon').value);
+        } else if (currentMode === 'dms') {
+          lat = parseDMS(document.getElementById('dms-lat').value, true);
+          lon = parseDMS(document.getElementById('dms-lon').value, false);
+        } else {
+          lat = parseDDM(document.getElementById('ddm-lat').value, true);
+          lon = parseDDM(document.getElementById('ddm-lon').value, false);
+        }
+
+        if (!Number.isFinite(lat) || lat < -90 || lat > 90) {
+          showError('Geçerli bir enlem (Latitude) girin. Değer -90° ile 90° arasında olmalıdır.');
+          return;
+        }
+        if (!Number.isFinite(lon) || lon < -180 || lon > 180) {
+          showError('Geçerli bir boylam (Longitude) girin. Değer -180° ile 180° arasında olmalıdır.');
+          return;
+        }
+
+        const latStr = lat.toFixed(6);
+        const lonStr = lon.toFixed(6);
+        document.getElementById('out-dd').textContent = `${latStr}, ${lonStr}`;
+        document.getElementById('out-dms').textContent = `${formatDMS(lat, 'N', 'S')}, ${formatDMS(lon, 'E', 'W')}`;
+        document.getElementById('out-ddm').textContent = `${formatDDM(lat, 'N', 'S')}, ${formatDDM(lon, 'E', 'W')}`;
+
+        document.getElementById('gmapsLink').href = `https://www.google.com/maps?q=${latStr},${lonStr}`;
+        document.getElementById('osmLink').href = `https://www.openstreetmap.org/?mlat=${latStr}&mlon=${lonStr}#map=15/${latStr}/${lonStr}`;
+
+        resultsCard.classList.remove('hidden');
+      }
+
+      tabs.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentMode = btn.dataset.mode;
+          tabs.forEach((t) => {
+            const active = t === btn;
+            t.classList.toggle('active', active);
+            t.setAttribute('aria-selected', String(active));
+          });
+          Object.entries(panels).forEach(([key, el]) => {
+            el.classList.toggle('hidden', key !== currentMode);
+          });
+          errorBox.classList.add('hidden');
+          convert();
+        });
+      });
+
+      document.getElementById('coordForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        convert();
+      });
+
+      document.getElementById('clearBtn').addEventListener('click', () => {
+        panels[currentMode].querySelectorAll('input').forEach((inp) => (inp.value = ''));
+        errorBox.classList.add('hidden');
+        resultsCard.classList.add('hidden');
+      });
+
+      document.querySelectorAll('[data-copy-target]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const text = document.getElementById(btn.dataset.copyTarget).textContent;
+          window.copyText(text, 'Koordinat kopyalandı');
+        });
+      });
+
+      // İlk yüklemede örnek değerleri hesapla
+      convert();
+    </script>
+  </body>
+</html>
